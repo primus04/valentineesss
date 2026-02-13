@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Will You Be My Valentine? 💖</title>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1a0533, #2d1b4e, #4a1942);
+            font-family: 'Georgia', serif;
+        }
+
+        /* 🌹 Rose petals background */
+        .rose {
+            position: fixed;
+            font-size: 30px;
+            opacity: 0.6;
+            animation: roseFall linear forwards;
+        }
+
+        @keyframes roseFall {
+            from { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* ✨ Sparkles */
+        .sparkle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        .card {
+            background: linear-gradient(145deg, #fff5f5, #ffeef0);
+            padding: 50px 60px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 
+                0 15px 50px rgba(0,0,0,0.3),
+                inset 0 0 60px rgba(255, 182, 193, 0.3);
+            z-index: 10;
+            border: 3px solid rgba(255, 182, 193, 0.5);
+            position: relative;
+        }
+
+        /* Decorative corners */
+        .card::before, .card::after {
+            content: "🌹";
+            position: absolute;
+            font-size: 28px;
+        }
+        .card::before { top: 15px; left: 15px; }
+        .card::after { top: 15px; right: 15px; }
+
+        .card-bottom::before, .card-bottom::after {
+            content: "🌹";
+            position: absolute;
+            font-size: 28px;
+        }
+        .card-bottom::before { bottom: 15px; left: 15px; }
+        .card-bottom::after { bottom: 15px; right: 15px; }
+
+        h1 {
+            color: #8b2252;
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(139, 34, 82, 0.2);
+        }
+
+        p {
+            color: #6b4563;
+            font-size: 1.2em;
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 15px 35px;
+            margin: 10px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+        }
+
+        #yesBtn {
+            background: linear-gradient(145deg, #ff6b95, #ff4d6d);
+            color: white;
+            box-shadow: 0 5px 20px rgba(255, 77, 109, 0.4);
+        }
+
+        #noBtn {
+            background: linear-gradient(145deg, #e0e0e0, #c0c0c0);
+            color: #666;
+        }
+
+        button:hover {
+            transform: scale(1.1) translateY(-3px);
+        }
+
+        /* confirmation prompt styling */
+        .confirm-question {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #d14779;
+            text-shadow: 1px 1px 2px rgba(209, 71, 121, 0.3);
+            margin-bottom: 20px;
+        }
+
+        /* confirm buttons design */
+        .confirm-yes {
+            background: linear-gradient(145deg, #ff9ab8, #ff647b);
+            color: white;
+            border: 2px solid #ff4d6d;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.5);
+        }
+        .confirm-no {
+            background: linear-gradient(145deg, #f5f5f5, #dcdcdc);
+            color: #444;
+            border: 2px solid #bbb;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .confirm-yes:hover, .confirm-no:hover {
+            transform: scale(1.15) translateY(-2px);
+        }
+
+        .hidden { display: none; }
+
+        /* 💕 Floating Hearts */
+        .heart {
+            position: fixed;
+            bottom: -30px;
+            font-size: 28px;
+            animation: floatUp linear forwards;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(0) rotate(0deg); opacity: 1; }
+            to { transform: translateY(-120vh) rotate(20deg); opacity: 0; }
+        }
+
+        /* 🎉 Fireworks */
+        .firework {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: explode 1.5s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* 🎉 Confetti */
+        .confetti {
+            position: fixed;
+            top: -10px;
+            width: 12px;
+            height: 12px;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(120vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* 💌 Love Letter */
+        .letter-container {
+            max-width: 500px;
+            max-height: 70vh;
+            overflow-y: auto;
+            text-align: left;
+            margin: 0 auto; /* center horizontally */
+        }
+
+        .letter {
+            background: #fffaf5;
+            padding: 35px 40px;
+            border-radius: 10px;
+            box-shadow: 
+                0 10px 40px rgba(139, 34, 82, 0.2),
+                inset 0 0 30px rgba(255, 182, 193, 0.2);
+            border: 2px solid #ffb6c1;
+            position: relative;
+        }
+
+        .letter::before {
+            content: "💕";
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 40px;
+        }
+
+        .letter h2 {
+            color: #8b2252;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1.8em;
+        }
+
+        .letter p {
+            color: #4a3252;
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin: 15px 0;
+            text-align: justify;
+        }
+
+        .letter .signature {
+            text-align: right;
+            margin-top: 30px;
+            color: #8b2252;
+            font-style: italic;
+            font-size: 1.3em;
+        }
+
+        .letter .date {
+            text-align: center;
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 20px;
+        }
+
+        /* Scrollbar styling */
+        .letter-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .letter-container::-webkit-scrollbar-track {
+            background: #ffeef0;
+        }
+        .letter-container::-webkit-scrollbar-thumb {
+            background: #ffb6c1;
+            border-radius: 4px;
+        }
+
+        /* 📷 Photo gallery styling */
+        .photo-gallery {
+            margin-top: 30px;
+        }
+
+        .photo-gallery .photos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .photo-frame {
+            width: 150px;
+            height: 150px;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 🎵 Music (browser-safe) -->
+<audio id="bgMusic" preload="auto" loop>
+    <source src="./love.mp3" type="audio/mpeg">
+</audio>
+
+<!-- 🌹 Rose petals container -->
+<div id="roses"></div>
+
+<!-- ✨ Sparkles container -->
+<div id="sparkles"></div>
+
+<div class="card card-bottom">
+    <h1>💖 Will You Be My Valentine? 💖</h1>
+    <p>Every moment with you feels like a beautiful dream...</p>
+
+    <div id="buttons">
+        <button id="yesBtn">Yes, I will 💕</button>
+        <button id="noBtn">No 🚫</button>
+    </div>
+
+    <div id="letterContainer" class="letter-container hidden">
+        <div class="letter">
+            <h2>💌 My Dearest Love,</h2>
+            <p>
+                From the moment our paths crossed again, my life has been filled with 
+                sunshine and warmth. You are the melody that sweetens my days 
+                and the reason my heart beats with joy.
+            </p>
+            <p>
+                On this special day of love, I want you to know that you are 
+                not just my Valentine, but my every day, my always, and my 
+                forever. You are the answer to every prayer I ever made and 
+                the dream I never knew I had.
+            </p>
+            <p>
+                I promise to stand by you through all the seasons of life, 
+                to laugh with you in joy and hold you in sorrow, to support 
+                your dreams and celebrate your victories. You are my today 
+                and all my tomorrows.
+            </p>
+            <p>
+                Thank you for being you - for your beautiful smile, your kind 
+                heart, your gentle spirit, and for loving me the way you do. 
+                I am endlessly grateful for you. I love you so much labby!!
+            </p>
+            <p class="signature">
+                Forever yours,<br>
+                💘 Your Valentine
+            </p>
+            <p class="date">Happy Valentine's Day! 💕</p>
+        </div>
+        
+        <!-- 📸 Photo Gallery -->
+        <div class="photo-gallery">
+            <h3>Our Memories Together 💕</h3>
+            <div class="photos">
+                <div class="photo-frame">
+                    <img src="./pic1.jpg" alt="Our moment 1" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><rect fill=%22%23ffb6c1%22 width=%22200%22 height=%22200%22/><text x=%22100%22 y=%22100%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2240%22>📷</text><text x=%22100%22 y=%22130%22 text-anchor=%22middle%22 font-size=%2212%22 fill=%22%238b2252%22>pic1.jpg</text></svg>'">
+                </div>
+                <div class="photo-frame">
+                    <img src="./pic2.jpg" alt="Our moment 2" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><rect fill=%22%23ffc8dd%22 width=%22200%22 height=%22200%22/><text x=%22100%22 y=%22100%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2240%22>📷</text><text x=%22100%22 y=%22130%22 text-anchor=%22middle%22 font-size=%2212%22 fill=%22%238b2252%22>pic2.jpg</text></svg>'">
+                </div>
+                <div class="photo-frame">
+                    <img src="./pic3.jpg" alt="Our moment 3" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><rect fill=%22%23ff9a9e%22 width=%22200%22 height=%22200%22/><text x=%22100%22 y=%22100%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2240%22>📷</text><text x=%22100%22 y=%22130%22 text-anchor=%22middle%22 font-size=%2212%22 fill=%22%238b2252%22>pic3.jpg</text></svg>'">
+                </div>
+                <div class="photo-frame">
+                    <img src="./pic4.jpg" alt="Our moment 4" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><rect fill=%22%23fad0c4%22 width=%22200%22 height=%22200%22/><text x=%22100%22 y=%22100%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2240%22>📷</text><text x=%22100%22 y=%22130%22 text-anchor=%22middle%22 font-size=%2212%22 fill=%22%238b2252%22>pic4.jpg</text></svg>'">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 id="message" class="hidden" style="color: #8b2252; font-size: 2em;">
+        💘 I Love You! 💘<br>
+        <span style="font-size: 0.6em;">You just made me the happiest person alive! 🥰</span>
+    </h2>
+</div>
+
+<script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const buttons = document.getElementById("buttons");
+    const message = document.getElementById("message");
+    const letterContainer = document.getElementById("letterContainer");
+    const music = document.getElementById("bgMusic");
+
+    let musicUnlocked = false;
+
+    // 🔓 Unlock music on first click anywhere but don't start playback yet
+    document.addEventListener("click", () => {
+        if (!musicUnlocked) {
+            music.volume = 0;
+            // do not call play() here; we will start it when confirmed
+            musicUnlocked = true;
+        }
+    }, { once: true });
+
+    // 🌹 Create rose petals
+    function createRose() {
+        const rose = document.createElement("div");
+        rose.className = "rose";
+        rose.innerHTML = ["🌹", "🌸", "💐", "🌺"][Math.floor(Math.random() * 4)];
+        rose.style.left = Math.random() * 100 + "vw";
+        rose.style.animationDuration = (8 + Math.random() * 5) + "s";
+        document.getElementById("roses").appendChild(rose);
+        setTimeout(() => rose.remove(), 13000);
+    }
+
+    // ✨ Create sparkles
+    function createSparkle() {
+        const sparkle = document.createElement("div");
+        sparkle.className = "sparkle";
+        sparkle.style.left = Math.random() * 100 + "vw";
+        sparkle.style.top = Math.random() * 100 + "vh";
+        sparkle.style.animationDelay = Math.random() * 1.5 + "s";
+        document.getElementById("sparkles").appendChild(sparkle);
+        setTimeout(() => sparkle.remove(), 3000);
+    }
+
+    // Start background effects
+    setInterval(createRose, 800);
+    setInterval(createSparkle, 200);
+
+    // state used to know if the first yes click already asked again
+    let confirmed = false;
+
+    yesBtn.addEventListener("click", () => {
+        if (!confirmed) {
+            askAreYouSure();
+        } else {
+            showLetterAndEffects();
+        }
+    });
+
+    // show final content and effects (same as original yes handler)
+    function showLetterAndEffects() {
+        buttons.style.display = "none";
+        letterContainer.classList.remove("hidden");
+
+        // 🎵 Start & fade-in music once confirmed
+        if (musicUnlocked) {
+            music.play().catch(() => {});
+        }
+        let volume = 0;
+        const fade = setInterval(() => {
+            if (volume < 1) {
+                volume += 0.05;
+                music.volume = volume;
+            } else {
+                clearInterval(fade);
+            }
+        }, 150);
+
+        // 🎇 Fireworks & Confetti
+        for (let i = 0; i < 50; i++) createFireworks();
+        for (let i = 0; i < 150; i++) createConfetti();
+
+        // 💕 Hearts
+        setInterval(createHeart, 300);
+    }
+
+    function askAreYouSure() {
+        confirmed = true; // mark that we've asked
+        // change prompt text
+        const question = document.querySelector(".card p");
+        if (question) {
+            question.textContent = "Are you sure?";
+            question.classList.add("confirm-question");
+        }
+
+        // clear original buttons and add new styled ones
+        buttons.innerHTML = "";
+        const yes2 = document.createElement("button");
+        yes2.id = "yes2Btn";
+        yes2.textContent = "Yes";
+        yes2.classList.add("confirm-yes");
+        const no2 = document.createElement("button");
+        no2.id = "no2Btn";
+        no2.textContent = "No";
+        no2.classList.add("confirm-no");
+        buttons.appendChild(yes2);
+        buttons.appendChild(no2);
+
+        yes2.addEventListener("click", () => {
+            // restore original question text if desired
+            if (question) {
+                question.textContent = "Every moment with you feels like a beautiful dream...";
+            }
+            showLetterAndEffects();
+        });
+
+        // gradually increase size each time the second "No" is clicked
+        let no2ClickCount = 0;
+        no2.addEventListener("click", () => {
+            const enlargeTarget = document.getElementById("yes2Btn") || document.getElementById("yesBtn");
+            if (enlargeTarget) {
+                no2ClickCount++;
+                const scale = 1 + Math.min(no2ClickCount * 0.2, 3); // cap max scale
+                enlargeTarget.style.transform = `scale(${scale})`;
+                // optional: smooth transition back to normal after short delay
+                setTimeout(() => { enlargeTarget.style.transform = ""; }, 500);
+            }
+        });
+    }
+
+    noBtn.addEventListener("mouseover", () => {
+        noBtn.style.transform =
+            `translate(${Math.random()*200-100}px, ${Math.random()*200-100}px)`;
+    });
+
+    function createFireworks() {
+        const colors = ["#ff4d6d", "#ffb3c6", "#ffc8dd", "#ffd6a5", "#ff85a1", "#ff1744", "#f50057"];
+        const centerX = Math.random() * 100;
+        const centerY = Math.random() * 60 + 20;
+        
+        // Create burst particles
+        for (let i = 0; i < 8; i++) {
+            const particle = document.createElement("div");
+            particle.className = "firework";
+            particle.style.left = centerX + "vw";
+            particle.style.top = centerY + "vh";
+            particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            // Calculate random burst direction
+            const angle = (360 / 8) * i + (Math.random() * 30 - 15);
+            const distance = 150 + Math.random() * 100;
+            const rad = (angle * Math.PI) / 180;
+            const tx = Math.cos(rad) * distance;
+            const ty = Math.sin(rad) * distance;
+            
+            particle.style.setProperty("--tx", tx + "px");
+            particle.style.setProperty("--ty", ty + "px");
+            
+            document.body.appendChild(particle);
+            setTimeout(() => particle.remove(), 1500);
+        }
+    }
+
+    function createHeart() {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerHTML = "💖";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.animationDuration = (3 + Math.random() * 3) + "s";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 6000);
+    }
+
+    function createConfetti() {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.backgroundColor =
+            ["#ff4d6d", "#ffb3c6", "#ffc8dd", "#ffd6a5", "#ff85a1"][Math.floor(Math.random()*5)];
+        c.style.animationDuration = (2 + Math.random() * 2) + "s";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4000);
+    }
+</script>
+
+</body>
+</html>
